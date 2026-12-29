@@ -5,7 +5,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.blackbird.BlackbirdModule
 import com.fasterxml.jackson.module.kotlin.KotlinFeature
 import com.fasterxml.jackson.module.kotlin.KotlinModule
-import com.footballay.dataquality.configuration.JacksonCompatibilityConfiguration
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityParameter
 import com.footballay.dataquality.pipeline.input.RawCollectedEvent
@@ -22,7 +21,6 @@ import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.json.JsonTest
-import org.springframework.context.annotation.Import
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.ObjectMapper
 import java.time.Instant
@@ -35,7 +33,6 @@ import com.fasterxml.jackson.databind.ObjectMapper as Jackson2ObjectMapper
  * objectMapper는 운영과 같은 자동 구성 mapper이고, coreObjectMapper는 Core의 JacksonConfig와 같은 구성이다.
  */
 @JsonTest
-@Import(JacksonCompatibilityConfiguration::class)
 class CoreKafkaMessageCompatibilityTest {
     @Autowired
     private lateinit var objectMapper: ObjectMapper

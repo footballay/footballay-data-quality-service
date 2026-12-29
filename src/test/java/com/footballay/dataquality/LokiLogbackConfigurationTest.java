@@ -31,7 +31,7 @@ class LokiLogbackConfigurationTest {
     }
 
     @Test
-    void productionLokiConfigurationUsesLoki4jOnePointFourProperties() throws Exception {
+    void productionLokiConfigurationUsesOnlySupportedLoki4jProperties() throws Exception {
         var configurator = new JoranConfigurator();
         configurator.setContext(context);
         configurator.doConfigure(new ByteArrayInputStream(configuration().getBytes(StandardCharsets.UTF_8)));

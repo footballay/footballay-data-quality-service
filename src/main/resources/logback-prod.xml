@@ -1,4 +1,5 @@
 <included>
+    <!-- Loki4j 2.x 문법이다. 버전과 문법이 맞지 않으면 앱은 뜨지만 라벨과 배치 설정이 무시된다. -->
     <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
         <http>
             <url>${lokiUrl}</url>
@@ -6,17 +7,26 @@
                 <username>${lokiUsername}</username>
                 <password>${lokiPassword}</password>
             </auth>
+            <requestTimeoutMs>15000</requestTimeoutMs>
         </http>
 
-        <batchMaxItems>100</batchMaxItems>
-        <batchTimeoutMs>2000</batchTimeoutMs>
+        <labels>
+            application=footballay-data-quality-service
+            service_name=footballay-data-quality-service
+            environment=prod
+        </labels>
+        <structuredMetadata>off</structuredMetadata>
+        <message>
+            <pattern>l=%level c=%logger{20} t=%thread | %msg %ex</pattern>
+        </message>
 
-        <format class="com.github.loki4j.logback.JsonEncoder">
-            <label>
-                <pattern>application=footballay-data-quality-service,service_name=footballay-data-quality-service,environment=prod</pattern>
-            </label>
+        <!-- Loki4j 문서의 Grafana Cloud 권장값에 따라 배치 크기를 64KB로 제한한다. -->
+        <batch>
+            <maxItems>100</maxItems>
+            <maxBytes>65536</maxBytes>
+            <timeoutMs>2000</timeoutMs>
             <staticLabels>true</staticLabels>
-        </format>
+        </batch>
     </appender>
 
     <root level="INFO">

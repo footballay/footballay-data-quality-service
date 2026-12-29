@@ -1,8 +1,8 @@
 package com.footballay.dataquality.inspection
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityCheckRequest
+import tools.jackson.databind.JsonNode
 
 interface QualityInspectionProcessor {
     fun inspectors(): List<QualityInspector<*>>

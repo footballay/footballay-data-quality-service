@@ -1,11 +1,11 @@
 package com.footballay.dataquality.kafka
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.logger
 import com.footballay.dataquality.pipeline.port.QualityResultPublisher
 import com.footballay.dataquality.pipeline.result.QualityResult
 import com.footballay.dataquality.pipeline.result.toEvent
 import org.springframework.kafka.core.KafkaTemplate
+import tools.jackson.databind.ObjectMapper
 
 class KafkaQualityResultPublisher(
     private val kafkaTemplate: KafkaTemplate<String, String>,

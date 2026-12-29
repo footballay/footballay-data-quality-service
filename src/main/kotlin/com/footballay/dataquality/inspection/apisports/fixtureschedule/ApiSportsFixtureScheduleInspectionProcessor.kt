@@ -1,8 +1,5 @@
 package com.footballay.dataquality.inspection.apisports.fixtureschedule
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.FoundIssue
 import com.footballay.dataquality.inspection.InspectionEvidence
 import com.footballay.dataquality.inspection.InspectionName
@@ -14,6 +11,9 @@ import com.footballay.dataquality.inspection.QualityInspector
 import com.footballay.dataquality.inspection.QualityIssueType
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityCheckRequest
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 
 /** API Sports 리그 fixture schedule 원본 응답을 검사한다. */
 class ApiSportsFixtureScheduleInspectionProcessor(
@@ -40,7 +40,7 @@ class ApiSportsFixtureScheduleInspectionProcessor(
         try {
             objectMapper.treeToValue(rawJson, ApiSportsFixtureScheduleRootDto::class.java)
                 ?: return listOf(mappingFailed())
-        } catch (exception: JsonProcessingException) {
+        } catch (exception: JacksonException) {
             return listOf(mappingFailed(exception))
         }
 

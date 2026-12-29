@@ -1,9 +1,9 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.InspectionSeverity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.ObjectMapper
 
 class ScoreInspectorTest {
     private val objectMapper = ObjectMapper()

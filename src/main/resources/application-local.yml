@@ -1,9 +1,8 @@
 spring:
   kafka:
     bootstrap-servers: localhost:9092
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/footballay
+  mongodb:
+    uri: mongodb://localhost:27017/footballay
 
 footballay:
   data-quality:

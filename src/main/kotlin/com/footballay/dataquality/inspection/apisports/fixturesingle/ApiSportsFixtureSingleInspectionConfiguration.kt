@@ -1,6 +1,5 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.QualityInspectionProcessor
 import com.footballay.dataquality.inspection.QualityInspector
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -8,6 +7,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
+import tools.jackson.databind.ObjectMapper
 
 @Configuration
 @ConditionalOnProperty(prefix = "footballay.data-quality.pipeline", name = ["enabled"], havingValue = "true")

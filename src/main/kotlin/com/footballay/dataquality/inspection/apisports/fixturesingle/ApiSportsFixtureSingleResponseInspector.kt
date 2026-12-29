@@ -227,8 +227,8 @@ class ApiSportsFixtureSingleResponseInspector : QualityInspector<ApiSportsFixtur
         evidence: InspectionEvidence? = null,
     ): FoundIssue = fixtureSingleFoundIssue(code.suggestedType, inspectionName, code, severity, title, section, path, evidence)
 
-    private fun hasErrors(errors: com.fasterxml.jackson.databind.JsonNode): Boolean =
-        !errors.isContainerNode || errors.size() > 0
+    private fun hasErrors(errors: tools.jackson.databind.JsonNode): Boolean =
+        !errors.isContainer || errors.size() > 0
 
     private fun evidence(vararg entries: Pair<String, String?>): InspectionEvidence = fixtureSingleEvidence(*entries)
 

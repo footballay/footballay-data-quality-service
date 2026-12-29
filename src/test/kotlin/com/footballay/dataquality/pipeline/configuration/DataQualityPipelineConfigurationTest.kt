@@ -1,6 +1,7 @@
 package com.footballay.dataquality.pipeline.configuration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.footballay.dataquality.pipeline.idempotency.CaffeineRawEventProcessingRegistry
 import com.footballay.dataquality.pipeline.idempotency.NoopRawEventProcessingRegistry
 import com.footballay.dataquality.pipeline.idempotency.RawEventProcessingRegistry
@@ -119,7 +120,7 @@ class DataQualityPipelineConfigurationTest {
 @EnableConfigurationProperties(DataQualityPipelineProperties::class)
 private class PipelineTestConfiguration {
     @Bean
-    fun objectMapper(): ObjectMapper = ObjectMapper().findAndRegisterModules()
+    fun objectMapper(): ObjectMapper = JsonMapper.builder().findAndAddModules().build()
 
     @Bean
     @Suppress("UNCHECKED_CAST")

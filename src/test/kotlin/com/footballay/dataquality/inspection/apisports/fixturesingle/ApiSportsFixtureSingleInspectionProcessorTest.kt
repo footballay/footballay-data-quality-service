@@ -1,6 +1,5 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.FoundIssue
 import com.footballay.dataquality.inspection.InspectionEvidence
 import com.footballay.dataquality.inspection.InspectionName
@@ -16,6 +15,7 @@ import org.assertj.core.api.Assertions.assertThatIllegalStateException
 import org.assertj.core.api.Assertions.entry
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ClassPathResource
+import tools.jackson.databind.ObjectMapper
 import java.util.zip.GZIPInputStream
 
 class ApiSportsFixtureSingleInspectionProcessorTest {

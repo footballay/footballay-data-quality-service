@@ -1,11 +1,11 @@
 package com.footballay.dataquality.inspection
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityCheckRequest
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatIllegalStateException
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.node.JsonNodeFactory
 
 class ProcessorRoutingQualityCheckerTest {
     @Test
@@ -77,7 +77,7 @@ class ProcessorRoutingQualityCheckerTest {
 
             override fun inspect(
                 request: QualityCheckRequest,
-                rawJson: com.fasterxml.jackson.databind.JsonNode,
+                rawJson: tools.jackson.databind.JsonNode,
             ): List<FoundIssue> = inspect()
         }
 

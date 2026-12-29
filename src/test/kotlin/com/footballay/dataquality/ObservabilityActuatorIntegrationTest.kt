@@ -3,29 +3,33 @@ package com.footballay.dataquality
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["management.endpoints.web.exposure.include=health,info,metrics,prometheus"],
 )
+@AutoConfigureRestTestClient
 class ObservabilityActuatorIntegrationTest {
     @Autowired
-    private lateinit var restTemplate: TestRestTemplate
-
-    @LocalServerPort
-    private var port: Int = 0
+    private lateinit var restTestClient: RestTestClient
 
     @Test
     fun `exposes JVM and Spring metrics through the Prometheus actuator endpoint`() {
-        val response = restTemplate.getForEntity("http://localhost:$port/actuator/prometheus", String::class.java)
+        val body =
+            restTestClient
+                .get()
+                .uri("/actuator/prometheus")
+                .exchange()
+                .expectStatus()
+                .is2xxSuccessful()
+                .expectBody(String::class.java)
+                .returnResult()
+                .responseBody
 
-        assertThat(response.statusCode.is2xxSuccessful)
-            .withFailMessage("Unexpected actuator response: %s", response)
-            .isTrue()
-        assertThat(response.body)
+        assertThat(body)
             .contains("jvm_memory_used_bytes", "process_uptime_seconds")
             .doesNotContain("mongodb_")
     }

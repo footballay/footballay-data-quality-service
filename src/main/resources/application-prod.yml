@@ -1,7 +1,6 @@
 spring:
-  data:
-    mongodb:
-      uri: ${FOOTBALLAY_MONGODB_URI}
+  mongodb:
+    uri: ${FOOTBALLAY_MONGODB_URI}
   kafka:
     security:
       protocol: SASL_SSL

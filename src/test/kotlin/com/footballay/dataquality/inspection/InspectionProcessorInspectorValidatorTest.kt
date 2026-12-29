@@ -50,7 +50,7 @@ class InspectionProcessorInspectorValidatorTest {
 
         override fun inspect(
             request: QualityCheckRequest,
-            rawJson: com.fasterxml.jackson.databind.JsonNode,
+            rawJson: tools.jackson.databind.JsonNode,
         ): List<FoundIssue> = emptyList()
     }
 

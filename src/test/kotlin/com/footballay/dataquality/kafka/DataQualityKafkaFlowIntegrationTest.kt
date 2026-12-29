@@ -1,6 +1,5 @@
 package com.footballay.dataquality.kafka
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.TestcontainersConfiguration
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityParameter
@@ -21,6 +20,7 @@ import org.springframework.context.annotation.Primary
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.test.utils.ContainerTestUtils
+import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 
 /**

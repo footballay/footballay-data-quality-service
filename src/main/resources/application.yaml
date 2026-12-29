@@ -1,6 +1,10 @@
 spring:
   application:
     name: footballay-data-quality-service
+  jackson:
+    deserialization:
+      # Jackson 3은 문서 뒤에 남은 토큰을 기본으로 거부한다. Core 메시지와 raw JSON의 기존 수신 동작을 유지한다.
+      fail-on-trailing-tokens: false
   main:
     keep-alive: true
   kafka:

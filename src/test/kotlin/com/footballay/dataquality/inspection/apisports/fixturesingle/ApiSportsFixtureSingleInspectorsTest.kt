@@ -1,11 +1,11 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.InspectionSeverity
 import com.footballay.dataquality.inspection.QualityIssueType
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.entry
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.ObjectMapper
 
 class ApiSportsFixtureSingleInspectorsTest {
     private val objectMapper = ObjectMapper()

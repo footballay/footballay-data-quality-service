@@ -1,6 +1,6 @@
 package com.footballay.dataquality.pipeline.configuration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.ProcessorRoutingQualityChecker
 import com.footballay.dataquality.inspection.QualityInspectionProcessor
 import com.footballay.dataquality.kafka.KafkaQualityResultPublisher

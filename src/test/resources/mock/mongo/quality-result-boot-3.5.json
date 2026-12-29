@@ -1,0 +1,106 @@
+{
+  "_id": "01JZKT4NBQ9E2R4Y5A0K7J6F3M",
+  "rawEventId": "E",
+  "provider": "API_SPORTS",
+  "endpointKey": "fixtureSingle",
+  "parameters": [
+    {
+      "name": "fixtureId",
+      "value": "1"
+    }
+  ],
+  "canonicalHash": "h",
+  "rawJsonObjectKey": "k",
+  "collectedAt": {
+    "$date": {
+      "$numberLong": "1783900800123"
+    }
+  },
+  "checkedAt": {
+    "$date": {
+      "$numberLong": "1783900800123"
+    }
+  },
+  "inspectionVersion": {
+    "$numberInt": "3"
+  },
+  "issues": [
+    {
+      "issueInstanceId": "I",
+      "suggestedTypeCode": "UNEXPECTED_NULL",
+      "confirmedTypeCode": "UNEXPECTED_NULL",
+      "inspectionCode": "A:B",
+      "checkStatus": "NEED_CHECK",
+      "severity": "WARN",
+      "title": "t",
+      "responseLocation": {
+        "section": "s",
+        "path": "$.p"
+      },
+      "evidence": {
+        "values": {
+          "z": null,
+          "a": "1"
+        }
+      },
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1783900800123"
+        }
+      },
+      "updatedAt": {
+        "$date": {
+          "$numberLong": "1783900800123"
+        }
+      }
+    },
+    {
+      "issueInstanceId": "I",
+      "suggestedTypeCode": "UNEXPECTED_BLANK",
+      "inspectionCode": "A:B",
+      "checkStatus": "NEED_CHECK",
+      "severity": "WARN",
+      "title": "t",
+      "responseLocation": {
+        "section": "s",
+        "path": "$.p"
+      },
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1783900800123"
+        }
+      },
+      "updatedAt": {
+        "$date": {
+          "$numberLong": "1783900800123"
+        }
+      }
+    }
+  ],
+  "hasIssue": true,
+  "issueCount": {
+    "$numberInt": "1"
+  },
+  "maxSeverity": "WARN",
+  "checkStatus": "NEED_CHECK",
+  "archive": {
+    "status": "ARCHIVED",
+    "objectKey": "o",
+    "archivedAt": {
+      "$date": {
+        "$numberLong": "1783900800123"
+      }
+    }
+  },
+  "createdAt": {
+    "$date": {
+      "$numberLong": "1783900800123"
+    }
+  },
+  "updatedAt": {
+    "$date": {
+      "$numberLong": "1783900800123"
+    }
+  },
+  "_class": "com.footballay.dataquality.pipeline.store.mongo.QualityResultDocument"
+}

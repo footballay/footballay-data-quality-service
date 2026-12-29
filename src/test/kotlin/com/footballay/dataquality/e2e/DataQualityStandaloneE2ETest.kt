@@ -1,7 +1,5 @@
 package com.footballay.dataquality.e2e
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityParameter
 import com.footballay.dataquality.pipeline.input.RawCollectedEvent
@@ -32,10 +30,10 @@ import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.test.utils.ContainerTestUtils
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.containers.MongoDBContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.kafka.ConfluentKafkaContainer
+import org.testcontainers.mongodb.MongoDBContainer
 import org.testcontainers.utility.DockerImageName
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
@@ -45,6 +43,8 @@ import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.S3Configuration
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.io.ByteArrayOutputStream
 import java.time.Duration
 import java.time.Instant
@@ -238,7 +238,7 @@ class DataQualityStandaloneE2ETest {
         while (System.nanoTime() < deadline) {
             val matchingRecord =
                 consumer.poll(POLL_DURATION).records(OUTPUT_TOPIC).firstOrNull { record ->
-                    objectMapper.readTree(record.value()).path("rawEventId").asText() == rawEventId
+                    objectMapper.readTree(record.value()).path("rawEventId").asString() == rawEventId
                 }
             if (matchingRecord != null) {
                 return matchingRecord
@@ -256,7 +256,7 @@ class DataQualityStandaloneE2ETest {
         while (System.nanoTime() < deadline) {
             val matchingRecord =
                 consumer.poll(POLL_DURATION).records(OUTPUT_TOPIC).firstOrNull { record ->
-                    objectMapper.readTree(record.value()).path("rawEventId").asText() == rawEventId
+                    objectMapper.readTree(record.value()).path("rawEventId").asString() == rawEventId
                 }
             check(matchingRecord == null) { "Unexpected quality-result event for rawEventId=$rawEventId" }
         }
@@ -358,7 +358,7 @@ class DataQualityStandaloneE2ETest {
         @JvmStatic
         fun configureInfrastructure(registry: DynamicPropertyRegistry) {
             registry.add("spring.kafka.bootstrap-servers", kafka::getBootstrapServers)
-            registry.add("spring.data.mongodb.uri", mongo::getReplicaSetUrl)
+            registry.add("spring.mongodb.uri", mongo::getReplicaSetUrl)
             registry.add("footballay.data-quality.pipeline.reader.bucket") { RAW_S3_BUCKET }
             registry.add("footballay.data-quality.pipeline.reader.region") { "ap-northeast-2" }
             registry.add("footballay.data-quality.pipeline.reader.endpoint") { seaweedFs.endpoint() }

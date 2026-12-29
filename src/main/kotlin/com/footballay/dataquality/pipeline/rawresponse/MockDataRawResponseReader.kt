@@ -1,8 +1,8 @@
 package com.footballay.dataquality.pipeline.rawresponse
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.core.io.Resource
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.util.zip.GZIPInputStream
 
 class MockDataRawResponseReader(

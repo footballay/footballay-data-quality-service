@@ -15,6 +15,7 @@ import com.footballay.dataquality.pipeline.result.QualityResultWrite
 import org.assertj.core.api.Assertions.assertThat
 import org.bson.Document
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
@@ -22,10 +23,11 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.context.annotation.Import
+import org.springframework.core.io.ClassPathResource
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.containers.MongoDBContainer
+import org.testcontainers.mongodb.MongoDBContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.utility.DockerImageName
@@ -113,6 +115,32 @@ class MongoQualityResultStoreIntegrationTest {
             .containsEntry("issues.confirmedTypeCode", 1)
     }
 
+    @Test
+    @DisplayName("Spring Boot 3.5가 저장한 문서를 그대로 읽고, 같은 내용을 같은 BSON으로 쓴다")
+    fun `reads and rewrites a document stored by Spring Boot 3_5 without changes`() {
+        val stored = Document.parse(ClassPathResource(BOOT_3_5_DOCUMENT_RESOURCE).getContentAsString(Charsets.UTF_8))
+        val collection = mongoTemplate.getCollection(COLLECTION_NAME)
+        collection.insertOne(stored)
+
+        val document = requireNotNull(mongoTemplate.findById(stored.getString("_id"), QualityResultDocument::class.java))
+
+        val timestamp = Instant.parse("2026-07-13T00:00:00.123Z")
+        assertThat(document.provider).isEqualTo(DataProvider.API_SPORTS)
+        assertThat(document.collectedAt).isEqualTo(timestamp)
+        assertThat(document.issues.map { it.suggestedTypeCode })
+            .containsExactly(QualityIssueType.UNEXPECTED_NULL, QualityIssueType.UNEXPECTED_BLANK)
+        assertThat(document.issues.map { it.confirmedTypeCode }).containsExactly(QualityIssueType.UNEXPECTED_NULL, null)
+        assertThat(document.issues[0].evidence?.values).isEqualTo(mapOf("z" to null, "a" to "1"))
+        assertThat(document.issues[1].evidence).isNull()
+        assertThat(document.archive)
+            .isEqualTo(QualityResultArchiveDocument(QualityResultArchiveStatus.ARCHIVED, "o", timestamp, null))
+
+        collection.deleteMany(Document())
+        mongoTemplate.insert(document)
+
+        assertThat(collection.find().single().toJson()).isEqualTo(stored.toJson())
+    }
+
     private fun assertNoIssueDocument(result: com.footballay.dataquality.pipeline.result.QualityResult, write: QualityResultWrite) {
         val document = findDocument(result.resultId)
 
@@ -186,6 +214,7 @@ class MongoQualityResultStoreIntegrationTest {
         )
 
     companion object {
+        private const val BOOT_3_5_DOCUMENT_RESOURCE = "mock/mongo/quality-result-boot-3.5.json"
         private const val COLLECTION_NAME = "quality_results"
 
         private val PLANNED_INDEX_KEYS =
@@ -210,7 +239,7 @@ class MongoQualityResultStoreIntegrationTest {
         @DynamicPropertySource
         @JvmStatic
         fun configureMongo(registry: DynamicPropertyRegistry) {
-            registry.add("spring.data.mongodb.uri", mongo::getReplicaSetUrl)
+            registry.add("spring.mongodb.uri", mongo::getReplicaSetUrl)
         }
     }
 }

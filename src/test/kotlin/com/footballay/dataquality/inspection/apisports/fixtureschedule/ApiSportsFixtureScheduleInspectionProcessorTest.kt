@@ -1,8 +1,5 @@
 package com.footballay.dataquality.inspection.apisports.fixtureschedule
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import com.footballay.dataquality.inspection.FoundIssue
 import com.footballay.dataquality.inspection.ProcessorRoutingQualityChecker
 import com.footballay.dataquality.inspection.QualityInspectionProcessor
@@ -11,6 +8,9 @@ import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityCheckRequest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
 
 class ApiSportsFixtureScheduleInspectionProcessorTest {
     private val objectMapper = ObjectMapper()

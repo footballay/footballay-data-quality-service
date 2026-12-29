@@ -1,8 +1,8 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.footballay.dataquality.inspection.FoundIssue
 import com.footballay.dataquality.inspection.InspectionEvidence
 import com.footballay.dataquality.inspection.InspectionResponseLocation
@@ -48,7 +48,7 @@ class ApiSportsFixtureSingleInspectionProcessor(
         val root =
             try {
                 objectMapper.treeToValue(rawJson, ApiSportsFixtureSingleRootDto::class.java)
-            } catch (exception: JsonProcessingException) {
+            } catch (exception: JacksonException) {
                 return logAndReturnFailureWhenJsonException(request, exception)
             } ?: run {
                 return logAndReturnFailureWhenMappingReturnNull(request)
@@ -74,7 +74,7 @@ class ApiSportsFixtureSingleInspectionProcessor(
 
     private fun logAndReturnFailureWhenJsonException(
         request: QualityCheckRequest,
-        exception: JsonProcessingException,
+        exception: JacksonException,
     ): List<FoundIssue> {
         log.error(
             "Cannot map API Sports Fixture Single response. provider={}, endpointKey={}",

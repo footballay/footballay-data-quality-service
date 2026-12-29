@@ -1,8 +1,11 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import tools.jackson.databind.ObjectMapper
 
 class TeamStatisticsInspectorTest {
     private val inspector = TeamStatisticsInspector()
@@ -156,6 +159,23 @@ class TeamStatisticsInspectorTest {
         val issues = inspector.inspect(root(group(1, statistics = listOf(statisticJson("expected_goals", "\"1.94\""))), group(2)))
 
         assertThat(issues).isEmpty()
+    }
+
+    @ParameterizedTest
+    @DisplayName("통계 값이 배열이나 객체여도 검사를 중단하지 않고 형식 오류로 기록한다")
+    @ValueSource(strings = ["[]", "[1]", "{}", "{\"total\":1}"])
+    fun `reports container values as format issues instead of failing the inspection`(value: String) {
+        val issues =
+            inspector.inspect(
+                root(
+                    group(1, statistics = listOf(statisticJson("Ball Possession", value), statisticJson("expected_goals", value), statisticJson("Fouls", value))),
+                    group(2),
+                ),
+            )
+
+        assertThat(issues.map { it.inspectionRuleCode.value })
+            .containsExactly("PERCENTAGE_FORMAT_INVALID", "EXPECTED_GOALS_INVALID")
+        assertThat(issues.map { it.evidence?.values?.get("actualValue") }).containsOnly("")
     }
 
     private fun root(vararg groups: ApiSportsFixtureSingleTeamStatisticsDto, statusShort: String? = null): ApiSportsFixtureSingleRootDto =

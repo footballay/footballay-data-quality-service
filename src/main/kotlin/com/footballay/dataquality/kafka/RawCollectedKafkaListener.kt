@@ -1,12 +1,12 @@
 package com.footballay.dataquality.kafka
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.footballay.dataquality.logger
 import com.footballay.dataquality.pipeline.input.RawCollectedEvent
 import com.footballay.dataquality.pipeline.processing.DataQualityInspectionPipeline
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
 
 @Component
 @ConditionalOnProperty(prefix = "footballay.data-quality.pipeline", name = ["enabled"], havingValue = "true")

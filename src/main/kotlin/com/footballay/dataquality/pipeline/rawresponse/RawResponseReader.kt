@@ -1,7 +1,7 @@
 package com.footballay.dataquality.pipeline.rawresponse
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
 
 fun interface RawResponseReader {
     fun read(rawJsonObjectKey: String): JsonNode

@@ -10,13 +10,21 @@ class MongoDbProfileConfigurationTest {
 
     @Test
     fun `production profile requires the shared MongoDB URI environment variable`() {
-        assertThat(properties("application-prod.yml").getProperty("spring.data.mongodb.uri"))
+        assertThat(properties("application-prod.yml").getProperty("spring.mongodb.uri"))
             .isEqualTo("\${FOOTBALLAY_MONGODB_URI}")
     }
 
     @Test
+    fun `production profile keeps the actuator contract used by the deployment script`() {
+        val prodProperties = properties("application-prod.yml")
+
+        assertThat(prodProperties["management.server.port"]).isEqualTo(9001)
+        assertThat(prodProperties.getProperty("management.endpoints.web.exposure.include")).contains("prometheus")
+    }
+
+    @Test
     fun `local profile selects the footballay database`() {
-        assertThat(properties("application-local.yml").getProperty("spring.data.mongodb.uri"))
+        assertThat(properties("application-local.yml").getProperty("spring.mongodb.uri"))
             .isEqualTo("mongodb://localhost:27017/footballay")
     }
 

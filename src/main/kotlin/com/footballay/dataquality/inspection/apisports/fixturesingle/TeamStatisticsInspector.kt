@@ -1,6 +1,5 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.footballay.dataquality.inspection.FoundIssue
 import com.footballay.dataquality.inspection.InspectionEvidence
 import com.footballay.dataquality.inspection.InspectionName
@@ -8,6 +7,7 @@ import com.footballay.dataquality.inspection.InspectionRuleCode
 import com.footballay.dataquality.inspection.InspectionSeverity
 import com.footballay.dataquality.inspection.QualityInspector
 import com.footballay.dataquality.inspection.QualityIssueType
+import tools.jackson.databind.JsonNode
 import kotlin.math.abs
 
 /** API Sports Fixture Single의 팀 통계 구조와 통계값 사이의 기본 관계를 검사한다. */
@@ -61,7 +61,7 @@ class TeamStatisticsInspector : QualityInspector<ApiSportsFixtureSingleRootDto> 
             if (!types.add(type)) findings += issue(Code.STATISTIC_TYPE_DUPLICATED, QualityIssueType.INCONSISTENT_INFORMATION, InspectionSeverity.ERROR, "Statistic type is duplicated", "$statisticPath.type", evidence(responseIndex, groupIndex, "statisticType" to type))
             if (type !in knownTypes) findings += issue(Code.UNKNOWN_STATISTIC_TYPE, QualityIssueType.UNEXPECTED_RESPONSE, InspectionSeverity.WARN, "Statistic type is unknown", "$statisticPath.type", evidence(responseIndex, groupIndex, "statisticType" to type))
             val numericValue = statistic.value.asNumberOrNull()
-            if (type in countTypes && type != "goals_prevented" && numericValue != null && numericValue < 0) findings += issue(Code.STATISTIC_NEGATIVE_VALUE, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Statistic value is negative", "$statisticPath.value", evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to statistic.value?.asText()))
+            if (type in countTypes && type != "goals_prevented" && numericValue != null && numericValue < 0) findings += issue(Code.STATISTIC_NEGATIVE_VALUE, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Statistic value is negative", "$statisticPath.value", evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to statistic.value?.asTextOrEmpty()))
             if (type in percentageTypes) inspectPercentage(findings, responseIndex, groupIndex, type, statistic.value, "$statisticPath.value")
             if (type == "expected_goals") inspectExpectedGoals(findings, responseIndex, groupIndex, statistic.value, "$statisticPath.value")
         }
@@ -96,14 +96,14 @@ class TeamStatisticsInspector : QualityInspector<ApiSportsFixtureSingleRootDto> 
 
     private fun inspectPercentage(findings: MutableList<FoundIssue>, responseIndex: Int, groupIndex: Int, type: String, value: JsonNode?, path: String) {
         val percent = value.percentOrNull()
-        if (value.hasValue() && percent == null) findings += issue(Code.PERCENTAGE_FORMAT_INVALID, QualityIssueType.INVALID_FORMAT, InspectionSeverity.WARN, "Percentage value has an invalid format", path, evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to value!!.asText()))
-        else if (percent != null && percent !in 0.0..100.0) findings += issue(Code.PERCENTAGE_OUT_OF_RANGE, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Percentage value is out of range", path, evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to value!!.asText()))
+        if (value.hasValue() && percent == null) findings += issue(Code.PERCENTAGE_FORMAT_INVALID, QualityIssueType.INVALID_FORMAT, InspectionSeverity.WARN, "Percentage value has an invalid format", path, evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to value!!.asTextOrEmpty()))
+        else if (percent != null && percent !in 0.0..100.0) findings += issue(Code.PERCENTAGE_OUT_OF_RANGE, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Percentage value is out of range", path, evidence(responseIndex, groupIndex, "statisticType" to type, "actualValue" to value!!.asTextOrEmpty()))
     }
 
     private fun inspectExpectedGoals(findings: MutableList<FoundIssue>, responseIndex: Int, groupIndex: Int, value: JsonNode?, path: String) {
         val numeric = value.asNumberOrNull()
-        if (value.hasValue() && numeric == null) findings += issue(Code.EXPECTED_GOALS_INVALID, QualityIssueType.INVALID_FORMAT, InspectionSeverity.WARN, "Expected goals has an invalid format", path, evidence(responseIndex, groupIndex, "actualValue" to value!!.asText()))
-        else if (numeric != null && numeric < 0) findings += issue(Code.EXPECTED_GOALS_INVALID, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Expected goals is negative", path, evidence(responseIndex, groupIndex, "actualValue" to value!!.asText()))
+        if (value.hasValue() && numeric == null) findings += issue(Code.EXPECTED_GOALS_INVALID, QualityIssueType.INVALID_FORMAT, InspectionSeverity.WARN, "Expected goals has an invalid format", path, evidence(responseIndex, groupIndex, "actualValue" to value!!.asTextOrEmpty()))
+        else if (numeric != null && numeric < 0) findings += issue(Code.EXPECTED_GOALS_INVALID, QualityIssueType.OUT_OF_RANGE, InspectionSeverity.ERROR, "Expected goals is negative", path, evidence(responseIndex, groupIndex, "actualValue" to value!!.asTextOrEmpty()))
     }
 
     private fun compareNotExceeding(findings: MutableList<FoundIssue>, responseIndex: Int, groupIndex: Int, values: Map<String, Double?>, component: String, total: String, code: Code, path: String) {
@@ -135,8 +135,10 @@ class TeamStatisticsInspector : QualityInspector<ApiSportsFixtureSingleRootDto> 
     private fun uniqueParsedPercentage(statistics: List<ApiSportsFixtureSingleStatisticDto?>, type: String): Double? =
         statistics.filterNotNull().filter { it.type == type }.singleOrNull()?.value.percentOrNull()
 
-    private fun JsonNode?.asNumberOrNull(): Double? = this?.takeIf { !it.isNull }?.asText()?.trim()?.toDoubleOrNull()
-    private fun JsonNode?.percentOrNull(): Double? = this?.takeIf { !it.isNull }?.asText()?.trim()?.removeSuffix("%")?.trim()?.toDoubleOrNull()
+    // Jackson 3의 asString()은 배열·객체에서 예외를 던진다. 값 하나 때문에 검사 전체가 중단되지 않도록 빈 문자열로 읽는다.
+    private fun JsonNode.asTextOrEmpty(): String = asString("")
+    private fun JsonNode?.asNumberOrNull(): Double? = this?.takeIf { !it.isNull }?.asTextOrEmpty()?.trim()?.toDoubleOrNull()
+    private fun JsonNode?.percentOrNull(): Double? = this?.takeIf { !it.isNull }?.asTextOrEmpty()?.trim()?.removeSuffix("%")?.trim()?.toDoubleOrNull()
     private fun JsonNode?.hasValue(): Boolean = this != null && !isNull
     private fun severityForAvailability(statusShort: String?): InspectionSeverity = if (FixtureStatusSemantics.hasStarted(statusShort)) InspectionSeverity.ERROR else InspectionSeverity.WARN
     private fun issue(code: Code, suggestedType: QualityIssueType, severity: InspectionSeverity, title: String, path: String, evidence: InspectionEvidence): FoundIssue = fixtureSingleFoundIssue(suggestedType, inspectionName, code, severity, title, "statistics", path, evidence)

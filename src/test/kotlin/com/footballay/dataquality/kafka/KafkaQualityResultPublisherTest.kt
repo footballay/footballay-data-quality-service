@@ -1,6 +1,7 @@
 package com.footballay.dataquality.kafka
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityParameter
 import com.footballay.dataquality.pipeline.port.NoopQualityResultStore
@@ -27,7 +28,7 @@ class KafkaQualityResultPublisherTest {
         val sendFuture = CompletableFuture<SendResult<String, String>>()
         val result = result()
         `when`(kafkaTemplate.send(eq("quality-result"), eq(result.resultId), anyString())).thenReturn(sendFuture)
-        val publisher = KafkaQualityResultPublisher(kafkaTemplate, ObjectMapper().findAndRegisterModules(), "quality-result")
+        val publisher = KafkaQualityResultPublisher(kafkaTemplate, JsonMapper.builder().findAndAddModules().build(), "quality-result")
 
         publisher.publish(result)
 
@@ -42,7 +43,7 @@ class KafkaQualityResultPublisherTest {
         val sendFuture = CompletableFuture<SendResult<String, String>>()
         val result = result()
         `when`(kafkaTemplate.send(eq("quality-result"), eq(result.resultId), anyString())).thenReturn(sendFuture)
-        val publisher = KafkaQualityResultPublisher(kafkaTemplate, ObjectMapper().findAndRegisterModules(), "quality-result")
+        val publisher = KafkaQualityResultPublisher(kafkaTemplate, JsonMapper.builder().findAndAddModules().build(), "quality-result")
 
         publisher.publish(result)
         sendFuture.completeExceptionally(IllegalStateException("Kafka unavailable"))
@@ -57,7 +58,7 @@ class KafkaQualityResultPublisherTest {
         val result = result()
         `when`(kafkaTemplate.send(eq("quality-result"), eq(result.resultId), anyString()))
             .thenThrow(IllegalStateException("Kafka unavailable"))
-        val publisher = KafkaQualityResultPublisher(kafkaTemplate, ObjectMapper().findAndRegisterModules(), "quality-result")
+        val publisher = KafkaQualityResultPublisher(kafkaTemplate, JsonMapper.builder().findAndAddModules().build(), "quality-result")
 
         assertThatCode { publisher.publish(result) }.doesNotThrowAnyException()
     }

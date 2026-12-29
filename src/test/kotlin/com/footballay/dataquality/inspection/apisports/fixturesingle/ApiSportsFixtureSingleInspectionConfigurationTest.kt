@@ -1,6 +1,7 @@
 package com.footballay.dataquality.inspection.apisports.fixturesingle
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.footballay.dataquality.inspection.QualityInspectionProcessor
 import com.footballay.dataquality.pipeline.input.DataProvider
 import com.footballay.dataquality.pipeline.input.QualityCheckRequest
@@ -13,7 +14,7 @@ import java.util.function.Supplier
 class ApiSportsFixtureSingleInspectionConfigurationTest {
     private val contextRunner =
         ApplicationContextRunner()
-            .withBean(ObjectMapper::class.java, Supplier { ObjectMapper().findAndRegisterModules() })
+            .withBean(ObjectMapper::class.java, Supplier { JsonMapper.builder().findAndAddModules().build() })
             .withUserConfiguration(ApiSportsFixtureSingleInspectionConfiguration::class.java)
             .withPropertyValues(
                 "footballay.data-quality.pipeline.enabled=true",
